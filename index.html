@@ -1,0 +1,755 @@
+Aqui está o Jogo da Velha completo com delay de 3 segundos após cada jogada, opção de escolher entre X ou O, níveis de dificuldade e design totalmente colorido!
+
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jogo da Velha Turbo - Com Delay e Escolha de Símbolo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e2a3a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Container principal com vidro colorido */
+        .game-container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            padding: 20px 24px 30px 24px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+            max-width: 550px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.3rem;
+            margin: 0 0 5px 0;
+            background: linear-gradient(135deg, #FFB347, #FF6B6B, #F9D56E);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .sub {
+            text-align: center;
+            color: #b9e2ff;
+            font-weight: 500;
+            margin-bottom: 18px;
+            font-size: 0.8rem;
+        }
+
+        /* Painel de escolha do símbolo (X ou O) */
+        .symbol-panel {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 60px;
+            padding: 12px 15px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+        }
+        .symbol-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #FFE5B4;
+        }
+        .symbol-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .symbol-choice {
+            background: #2c3e50;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+        .symbol-choice.active-symbol {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: #1e2a36;
+            box-shadow: 0 0 10px #f39c12;
+            transform: scale(1.02);
+        }
+        .symbol-choice[data-symbol="X"]:hover { background: #e67e22; }
+        .symbol-choice[data-symbol="O"]:hover { background: #2980b9; }
+
+        /* Modo de jogo e dificuldade */
+        .game-mode {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: #1f2e3f;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: #ecf0f1;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(95deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 0 10px #3498db;
+        }
+
+        .difficulty-panel {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .difficulty {
+            background: #1f2e38;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: #cddcec;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #3a5a6e;
+        }
+
+        .difficulty.active-diff {
+            background: #8e44ad;
+            color: white;
+            border-color: #d48eff;
+            box-shadow: 0 0 8px #c084fc;
+        }
+
+        /* Tabuleiro estiloso */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(80px, 100px));
+            gap: 14px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            background: radial-gradient(circle at 35% 30%, #fff9ef, #ffe6cc);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255,255,255,0.7);
+            color: #2c3e4e;
+        }
+
+        .cell.X-style {
+            color: #e67e22;
+            text-shadow: 0 0 6px #f39c12;
+        }
+        .cell.O-style {
+            color: #2c6e9e;
+            text-shadow: 0 0 4px #5dade2;
+        }
+
+        .cell:active {
+            transform: scale(0.96);
+        }
+
+        /* Delay visual */
+        .waiting-overlay {
+            cursor: wait;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Info e mensagens */
+        .info-panel {
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 60px;
+            padding: 8px 18px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #status {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(120deg, #FFD966, #FFA559);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .winner-message {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.65);
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #f9eec1;
+        }
+
+        button {
+            background: linear-gradient(145deg, #e67e22, #d35400);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 5px 0 #8b3c00;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #8b3c00;
+        }
+
+        .reset-btn {
+            background: linear-gradient(145deg, #3a6b8f, #2c4e6e);
+            box-shadow: 0 5px 0 #1b3447;
+            margin-top: 8px;
+        }
+
+        .delay-badge {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 12px;
+            color: #ecb176;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            width: auto;
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 12px;
+            color: #aac7e0;
+        }
+
+        @media (max-width: 480px) {
+            .board { gap: 10px; }
+            .cell { font-size: 2.5rem; }
+            .symbol-choice { padding: 5px 18px; font-size: 1.2rem; }
+            .winner-message { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>🌀 JOGO DA VELHA 🌀</h1>
+    <div class="sub">⏱️ Delay de 3s • Escolha X ou O • IA adaptável</div>
+
+    <!-- Painel de escolha do símbolo do jogador -->
+    <div class="symbol-panel">
+        <span class="symbol-label">✨ VOCÊ JOGARÁ COMO:</span>
+        <div class="symbol-buttons">
+            <button class="symbol-choice" data-symbol="X">❌ X</button>
+            <button class="symbol-choice" data-symbol="O">⭕ O</button>
+        </div>
+    </div>
+
+    <!-- Modo de jogo -->
+    <div class="game-mode">
+        <button class="mode-btn" data-mode="2p">👥 2 Jogadores</button>
+        <button class="mode-btn active" data-mode="ai">🤖 vs Máquina</button>
+    </div>
+
+    <!-- Dificuldade (visível apenas no modo IA) -->
+    <div class="difficulty-panel" id="difficultyPanel">
+        <div class="difficulty" data-diff="easy">🍃 Fácil</div>
+        <div class="difficulty active-diff" data-diff="medium">⚡ Médio</div>
+    </div>
+
+    <!-- Tabuleiro dinâmico -->
+    <div class="board" id="board"></div>
+
+    <div class="info-panel">
+        <span id="status">🎮 Aguardando...</span>
+        <div id="result" class="winner-message"></div>
+    </div>
+
+    <button id="resetButton" class="reset-btn">🔄 Reiniciar Partida</button>
+    <div class="delay-badge">⏲️ A cada jogada: 3 segundos de espera!</div>
+    <footer>⚡ Médio: bloqueia e tenta vencer | Fácil: aleatório + delay</footer>
+</div>
+
+<script>
+    // ---------- Estado Global ----------
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let gameActive = true;
+    let gameMode = 'ai';           // 'ai' ou '2p'
+    let difficulty = 'medium';     // 'easy' ou 'medium'
+    
+    // Configuração de símbolos: playerSymbol é o símbolo escolhido pelo humano (X ou O)
+    let playerSymbol = 'X';        // padrão X, mas pode mudar via UI
+    let aiSymbol = 'O';            // se humano for X, máquina é O; se humano for O, máquina é X
+    let currentTurn = 'X';         // quem deve jogar agora (sempre X começa)
+    
+    // delay de 3 segundos após cada jogada (antes de alternar turno)
+    let delayActive = false;
+    let delayTimeout = null;
+    
+    let boardCells = [];
+    let statusDiv = document.getElementById('status');
+    let resultDiv = document.getElementById('result');
+    const boardContainer = document.getElementById('board');
+    const resetBtn = document.getElementById('resetButton');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const diffPanel = document.getElementById('difficultyPanel');
+    const diffOptions = document.querySelectorAll('.difficulty');
+    const symbolBtns = document.querySelectorAll('.symbol-choice');
+    
+    const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+    
+    // ---------- Funções UI e delay ----------
+    function applyDelayEffect(enable) {
+        const boardDiv = document.getElementById('board');
+        if (enable) {
+            delayActive = true;
+            boardDiv.classList.add('waiting-overlay');
+            statusDiv.innerHTML = '⏳ AGUARDE 3 SEGUNDOS... ⏳';
+        } else {
+            delayActive = false;
+            boardDiv.classList.remove('waiting-overlay');
+            updateStatusMessage();
+        }
+    }
+    
+    // Cancela qualquer delay pendente
+    function clearDelay() {
+        if (delayTimeout) {
+            clearTimeout(delayTimeout);
+            delayTimeout = null;
+        }
+        if (delayActive) {
+            applyDelayEffect(false);
+        }
+    }
+    
+    // após um movimento, invoca delay (exceto se jogo acabou)
+    function startDelayTurnSwitch() {
+        if (!gameActive) return;
+        clearDelay(); // segurança
+        applyDelayEffect(true);
+        delayTimeout = setTimeout(() => {
+            if (gameActive) {
+                // Terminou o delay: podemos passar o turno
+                applyDelayEffect(false);
+                switchPlayerAfterDelay();
+            } else {
+                applyDelayEffect(false);
+            }
+            delayTimeout = null;
+        }, 3000);
+    }
+    
+    // essa função alterna o jogador e dispara IA se necessário
+    function switchPlayerAfterDelay() {
+        if (!gameActive) return;
+        // Alterna currentTurn
+        currentTurn = (currentTurn === 'X') ? 'O' : 'X';
+        updateStatusMessage();
+        
+        // após alternar, checa se é modo IA e se é a vez da máquina jogar
+        if (gameActive && gameMode === 'ai') {
+            const machineNeeded = (currentTurn === aiSymbol);
+            if (machineNeeded) {
+                // máquina joga com pequeno delay extra para fluidez (mas sem travar)
+                setTimeout(() => {
+                    if (gameActive && currentTurn === aiSymbol) {
+                        makeAIMove();
+                    }
+                }, 80);
+            }
+        }
+    }
+    
+    // ---------- Lógica do jogo (sem delay no clique) ----------
+    function makeMove(cellIndex, expectedSymbol) {
+        if (!gameActive) return false;
+        if (delayActive) {
+            statusDiv.innerHTML = '⏰ Espere o delay terminar antes de jogar!';
+            setTimeout(() => updateStatusMessage(), 1000);
+            return false;
+        }
+        if (board[cellIndex] !== '') return false;
+        if (currentTurn !== expectedSymbol) return false;
+        
+        // executa jogada
+        board[cellIndex] = expectedSymbol;
+        updateBoardUI();
+        
+        // verifica fim de jogo
+        const ended = checkWinnerAndUpdate();
+        if (ended) {
+            gameActive = false;
+            clearDelay(); // se houver delay ativo, cancela
+            applyDelayEffect(false);
+            return true;
+        }
+        
+        // se jogo continua, ativa delay de 3 segundos antes de trocar turno
+        startDelayTurnSwitch();
+        return true;
+    }
+    
+    // Handler de clique no tabuleiro - humano
+    function handleCellClick(index) {
+        if (!gameActive) return;
+        if (delayActive) {
+            statusDiv.innerHTML = '⌛ Delay ativo! Aguarde 3s entre jogadas.';
+            setTimeout(() => updateStatusMessage(), 1200);
+            return;
+        }
+        
+        if (gameMode === 'ai') {
+            // No modo IA, o humano joga com playerSymbol
+            if (currentTurn !== playerSymbol) {
+                statusDiv.innerHTML = `🤖 É a vez da máquina (${aiSymbol}), aguarde...`;
+                setTimeout(() => updateStatusMessage(), 1000);
+                return;
+            }
+            makeMove(index, playerSymbol);
+        } 
+        else if (gameMode === '2p') {
+            // 2 jogadores: respeita currentTurn (X ou O)
+            makeMove(index, currentTurn);
+        }
+    }
+    
+    // verificar vitória/empate e atualizar UI
+    function checkWinnerAndUpdate() {
+        for (let pattern of winPatterns) {
+            const [a,b,c] = pattern;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                const winner = board[a];
+                let msg = '';
+                if (gameMode === 'ai') {
+                    if (winner === playerSymbol) msg = '🎉 PARABÉNS! VOCÊ VENCEU! 🎉';
+                    else if (winner === aiSymbol) msg = '🤖 A MÁQUINA VENCEU! Tente de novo. 🤖';
+                    else msg = `✨ Jogador ${winner} venceu! ✨`;
+                } else {
+                    msg = winner === 'X' ? '🔴 VITÓRIA DO JOGADOR X! 🔴' : '🔵 VITÓRIA DO JOGADOR O! 🔵';
+                }
+                resultDiv.innerHTML = msg;
+                gameActive = false;
+                statusDiv.innerHTML = '🏁 Fim de jogo!';
+                clearDelay();
+                applyDelayEffect(false);
+                return true;
+            }
+        }
+        
+        if (!board.includes('')) {
+            resultDiv.innerHTML = '🤝 EMPATE! 🤝';
+            gameActive = false;
+            statusDiv.innerHTML = '🤝 Jogo finalizado em empate.';
+            clearDelay();
+            applyDelayEffect(false);
+            return true;
+        }
+        return false;
+    }
+    
+    // Atualiza a interface do tabuleiro com as cores
+    function updateBoardUI() {
+        for (let i = 0; i < 9; i++) {
+            const symbol = board[i];
+            boardCells[i].innerText = symbol;
+            boardCells[i].classList.remove('X-style', 'O-style');
+            if (symbol === 'X') boardCells[i].classList.add('X-style');
+            if (symbol === 'O') boardCells[i].classList.add('O-style');
+        }
+    }
+    
+    function updateStatusMessage() {
+        if (!gameActive) return;
+        if (delayActive) return; // mensagem já está "aguarde"
+        
+        if (gameMode === '2p') {
+            statusDiv.innerHTML = currentTurn === 'X' ? '🔴 Vez do Jogador X' : '🔵 Vez do Jogador O';
+        } else {
+            if (currentTurn === playerSymbol) {
+                statusDiv.innerHTML = `🧑‍🎤 SUA VEZ (${playerSymbol}) — clique no tabuleiro`;
+            } else {
+                statusDiv.innerHTML = `🤖 MÁQUINA (${aiSymbol}) pensando... após delay`;
+            }
+        }
+    }
+    
+    // ---------- Inteligência da Máquina (com respeito ao delay) ----------
+    function getEmptyIndices() {
+        let empty = [];
+        for (let i=0; i<9; i++) if (board[i] === '') empty.push(i);
+        return empty;
+    }
+    
+    function getWinningMove(symbol) {
+        for (let pattern of winPatterns) {
+            const [a,b,c] = pattern;
+            const vals = [board[a], board[b], board[c]];
+            const countSym = vals.filter(v => v === symbol).length;
+            const countEmpty = vals.filter(v => v === '').length;
+            if (countSym === 2 && countEmpty === 1) {
+                if (board[a] === '') return a;
+                if (board[b] === '') return b;
+                if (board[c] === '') return c;
+            }
+        }
+        return -1;
+    }
+    
+    function makeAIMove() {
+        if (!gameActive) return;
+        if (delayActive) {
+            // se por algum motivo delay ativo, aguarda
+            setTimeout(() => { if(gameActive && currentTurn === aiSymbol) makeAIMove(); }, 200);
+            return;
+        }
+        if (currentTurn !== aiSymbol) return;
+        const emptySpots = getEmptyIndices();
+        if (emptySpots.length === 0) return;
+        
+        let moveIndex = -1;
+        
+        if (difficulty === 'easy') {
+            // fácil: aleatório
+            const rand = Math.floor(Math.random() * emptySpots.length);
+            moveIndex = emptySpots[rand];
+        } 
+        else { // médio: tentar vencer, bloquear, centro, canto
+            moveIndex = getWinningMove(aiSymbol);
+            if (moveIndex === -1) moveIndex = getWinningMove(playerSymbol);
+            if (moveIndex === -1) {
+                if (board[4] === '') moveIndex = 4;
+                else {
+                    const corners = [0,2,6,8];
+                    const freeCorners = corners.filter(i => board[i] === '');
+                    if (freeCorners.length) moveIndex = freeCorners[Math.floor(Math.random() * freeCorners.length)];
+                    else moveIndex = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+                }
+            }
+        }
+        
+        if (moveIndex !== -1 && gameActive && currentTurn === aiSymbol && !delayActive) {
+            // executar movimento da máquina
+            board[moveIndex] = aiSymbol;
+            updateBoardUI();
+            const ended = checkWinnerAndUpdate();
+            if (ended) {
+                clearDelay();
+                return;
+            }
+            // Ativa delay de 3 segundos antes de trocar para turno humano
+            startDelayTurnSwitch();
+        }
+    }
+    
+    // ---------- Reset completo do jogo ----------
+    function resetGame() {
+        clearDelay();
+        applyDelayEffect(false);
+        board = ['', '', '', '', '', '', '', '', ''];
+        gameActive = true;
+        
+        // Sincroniza quem começa: sempre X começa (regra clássica)
+        currentTurn = 'X';
+        
+        // Atualiza símbolos baseado no playerSymbol
+        if (playerSymbol === 'X') {
+            aiSymbol = 'O';
+        } else {
+            aiSymbol = 'X';
+        }
+        
+        // Caso modo 2p, currentTurn = X normalmente, sem alteração
+        // Caso modo IA, pode ocorrer: se o HUMANO escolheu O (aiSymbol = X), vejamos: quem começa é X (sempre X começa).
+        // Portanto se humano escolheu O, X é a máquina, logo a primeira jogada é da máquina!
+        // Mas precisamos chamar IA se for o caso.
+        resultDiv.innerHTML = '';
+        updateBoardUI();
+        
+        if (gameMode === 'ai') {
+            // após reset, verifica se a máquina é a primeira a jogar (currentTurn = 'X' e aiSymbol === 'X')
+            if (currentTurn === aiSymbol && gameActive && !delayActive) {
+                setTimeout(() => {
+                    if (gameActive && currentTurn === aiSymbol && !delayActive) {
+                        makeAIMove();
+                    }
+                }, 200);
+            }
+        }
+        updateStatusMessage();
+    }
+    
+    // ---------- Mudar Símbolo do Jogador (apenas humano) ----------
+    function setPlayerSymbol(symbol) {
+        if (delayActive) {
+            statusDiv.innerHTML = '⛔ Espere o delay terminar antes de mudar o símbolo!';
+            setTimeout(() => updateStatusMessage(), 1200);
+            return;
+        }
+        playerSymbol = symbol;
+        // Atualiza botões ativos
+        symbolBtns.forEach(btn => {
+            const sym = btn.getAttribute('data-symbol');
+            if (sym === symbol) btn.classList.add('active-symbol');
+            else btn.classList.remove('active-symbol');
+        });
+        
+        // Atualiza símbolo da IA
+        aiSymbol = (playerSymbol === 'X') ? 'O' : 'X';
+        
+        // Reinicia o jogo para aplicar novo símbolo e ordem
+        resetGame();
+    }
+    
+    // ---------- Modo de Jogo ----------
+    function setGameMode(mode) {
+        if (delayActive) {
+            statusDiv.innerHTML = '⛔ Aguarde o delay para trocar modo!';
+            setTimeout(() => updateStatusMessage(), 1000);
+            return;
+        }
+        gameMode = mode;
+        modeBtns.forEach(btn => {
+            const m = btn.getAttribute('data-mode');
+            if (m === mode) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        
+        if (gameMode === 'ai') {
+            diffPanel.style.display = 'flex';
+        } else {
+            diffPanel.style.display = 'none';
+        }
+        resetGame();
+    }
+    
+    function setDifficulty(level) {
+        if (delayActive) {
+            statusDiv.innerHTML = '⛔ Delay ativo, espere para mudar dificuldade.';
+            setTimeout(() => updateStatusMessage(), 800);
+            return;
+        }
+        difficulty = level;
+        diffOptions.forEach(opt => {
+            const diffVal = opt.getAttribute('data-diff');
+            if (diffVal === level) opt.classList.add('active-diff');
+            else opt.classList.remove('active-diff');
+        });
+        if (gameMode === 'ai') resetGame();
+    }
+    
+    // ---------- Criação do Tabuleiro Dinâmico ----------
+    function createBoardUI() {
+        boardContainer.innerHTML = '';
+        boardCells = [];
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.addEventListener('click', (function(idx) { return function() { handleCellClick(idx); }; })(i));
+            boardContainer.appendChild(cell);
+            boardCells.push(cell);
+        }
+        updateBoardUI();
+    }
+    
+    // ---------- Eventos e Inicialização ----------
+    function init() {
+        createBoardUI();
+        
+        // Símbolo padrão: X
+        playerSymbol = 'X';
+        aiSymbol = 'O';
+        symbolBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const chosen = btn.getAttribute('data-symbol');
+                if (chosen === 'X') setPlayerSymbol('X');
+                else setPlayerSymbol('O');
+            });
+        });
+        document.querySelector('.symbol-choice[data-symbol="X"]').classList.add('active-symbol');
+        
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const mode = btn.getAttribute('data-mode');
+                setGameMode(mode);
+            });
+        });
+        
+        diffOptions.forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                const level = opt.getAttribute('data-diff');
+                setDifficulty(level);
+            });
+        });
+        
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+        });
+        
+        // Valores iniciais
+        gameMode = 'ai';
+        difficulty = 'medium';
+        setGameMode('ai');
+        setDifficulty('medium');
+        resetGame();
+    }
+    
+    init();
+</script>
+</body>
+</html>
+```
